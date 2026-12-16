@@ -44,11 +44,11 @@ class BarHammer : public AliceO2::Common::BasicThread
       }
 
       int64_t hammerCount = 0;
-      uint32_t writeCounter = 0;
+      //uint32_t writeCounter = 0;
       while (!stopFlag->load(std::memory_order_relaxed)) {
         for (int i = 0; i < MULTIPLIER; ++i) {
           //channel->writeRegister(Cru::Registers::DEBUG_READ_WRITE.index, writeCounter);
-          writeCounter++;
+          //writeCounter++;
         }
         hammerCount++;
       }
