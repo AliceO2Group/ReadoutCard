@@ -107,3 +107,7 @@ This file describes the main feature changes for released versions of ReadoutCar
 ## v0.47.0 - 27/10/2026
 - o2-roc-config: added option --clock-config=[yes, no, only] to configure the CRU clock separately from the rest, cf [ORC-518](https://its.cern.ch/jira/browse/ORC-518). Default yes (unchanged behavior).
 - BarInterface::configure() and CardConfigurator now take a ConfigureOptions struct (force, clockConfig) instead of bool force.
+
+## v0.47.1 - 17/12/2026
+- compilation fix for GCC16
+- o2-roc-bench-dma: restored functionality of bar-hammer option, using the CRU ID field of the BSP_USER_CONTROL register (BAR 2) for write tests.
