@@ -393,12 +393,28 @@ It may use files in these directories for DMA buffers:
 The program will report the exact file used. 
 They can be inspected manually if needed, e.g. with hexdump: `hexdump -e '"%07_ax" " | " 4/8 "%08x " "\n"' [filename]`
 
-Example usage:
+The data source is selected with `--data-source`. The default is `INTERNAL`, i.e. the on-card data generator, which does not
+depend on the links or on the CTP emulator. For a CRU to receive data from the links (as readout does), use `--data-source=FEE`;
+the card must have been configured with `o2-roc-config`, and triggers must be provided, e.g. by `o2-roc-ctp-emulator`, once the DMA is started.
+
+The `--bar-hammer` option (CRU only) additionally stresses the BAR with repeated writes while the DMA is running, and reports the
+BAR write throughput. It writes to the CRU ID field (bits 27:16) of the BSP user control register (BAR 2, address 0x18), cycling through
+all values, leaving the other bits untouched; the original value is restored at the end of the test.
+
+Example usage, with a CRU receiving data from link 0 (using the same configuration as the readout test setup):
 ```
-for i in 0 1; do  roc-config --i=#$i --clock=local --links=0-1 --tf=32  --byp  --loop --dyn --force --datapathmode=streaming; done
-roc-bench-dma --i=#0 --fast --data=FEE --bypass
-o2-roc-ctp-emulator --id=#0 --trigger-mode=continuous  --init-orbit=0x1e
+# configure the card (once): local clock, link 0, streaming mode, GBT loopback, 32 HBF per timeframe
+o2-roc-config --id=af:00.0 --links=0 --clock=local --bypass --data=streaming --loop --dyn --force --tf=32
+
+# start the benchmark, reading 10 GB from the links, and stressing the BAR in parallel
+o2-roc-bench-dma --id=af:00.0 --data-source=FEE --bytes=10G --bar-hammer
+
+# in another terminal, once "Starting DMA" is displayed: start the triggers (continuous mode)
+o2-roc-ctp-emulator --id=af:00.0 --trigger-mode=continuous
+# ... and stop them when done (the benchmark ends by itself once --bytes is reached)
+o2-roc-ctp-emulator --id=af:00.0 --eox
 ```
+Remove `--bar-hammer` for a pure DMA benchmark. Use `--help` for the full list of options, e.g. to disable the data checks.
 
 
 ### roc-cleanup
