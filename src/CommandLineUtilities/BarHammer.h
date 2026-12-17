@@ -31,6 +31,7 @@ namespace CommandLineUtilities
 
 /// This class is for benchmarking the BAR. It "hammers" the BAR with repeated writes.
 /// It will store the amount of writes since the start, which can be used to calculate "throughput".
+/// The writes target the CRU ID field of BSP_USER_CONTROL; the original register value is restored when stopping.
 class BarHammer : public AliceO2::Common::BasicThread
 {
  public:
@@ -44,14 +45,20 @@ class BarHammer : public AliceO2::Common::BasicThread
       }
 
       int64_t hammerCount = 0;
+      // The CRU ID field of BSP_USER_CONTROL is freely writable; save the original value to restore it at the end
+      const uint32_t originalValue = channel->readRegister(Cru::Registers::BSP_USER_CONTROL.index);
+      constexpr uint32_t cruIdMask = 0x0FFF0000;
       uint32_t writeCounter = 0;
       while (!stopFlag->load(std::memory_order_relaxed)) {
         for (int i = 0; i < MULTIPLIER; ++i) {
-          //channel->writeRegister(Cru::Registers::DEBUG_READ_WRITE.index, writeCounter);
+          // Only touch the CRU ID field (bits 27:16), as if iterating over all CRU IDs from 0 to 0xFFF
+          // The other bits (e.g. DMA enable, GBT resets) are preserved from the original value
+          channel->writeRegister(Cru::Registers::BSP_USER_CONTROL.index, (originalValue & ~cruIdMask) | ((writeCounter << 16) & cruIdMask));
           writeCounter++;
         }
         hammerCount++;
       }
+      channel->writeRegister(Cru::Registers::BSP_USER_CONTROL.index, originalValue);
       mHammerCount.store(hammerCount, std::memory_order_relaxed);
     });
   }
