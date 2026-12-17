@@ -332,7 +332,8 @@ class ProgramDmaBench : public Program
                               << ErrorInfo::Message("BarHammer option currently only supported for CRU"));
       }
       Utilities::resetSmartPtr(mBarHammer);
-      mBarHammer->start(ChannelFactory().getBar(Parameters::makeParameters(cardId, 0)));
+      // BSP_USER_CONTROL (hammered register) is only accessible on BAR 2
+      mBarHammer->start(ChannelFactory().getBar(Parameters::makeParameters(cardId, 2)));
     }
 
     if (!mOptions.timeLimitString.empty()) {
