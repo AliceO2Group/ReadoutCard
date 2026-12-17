@@ -109,5 +109,6 @@ This file describes the main feature changes for released versions of ReadoutCar
 - BarInterface::configure() and CardConfigurator now take a ConfigureOptions struct (force, clockConfig) instead of bool force.
 
 ## v0.47.1 - 17/12/2026
+- added note in README file on concurrency tests, for parallel access to cards register (e.g. by ALF)
 - compilation fix for GCC16
 - o2-roc-bench-dma: restored functionality of bar-hammer option, using the CRU ID field of the BSP_USER_CONTROL register (BAR 2) for write tests.
